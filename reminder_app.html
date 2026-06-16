@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เตือนความจำ">
+<title>เตือนความจำ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface2: #F0EFEB;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #6B6B67;
+    --text3: #ADADAA;
+    --accent: #2B6CB0;
+    --accent-bg: #EBF4FF;
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --amber: #BA7517;
+    --amber-bg: #FAEEDA;
+    --red: #C53030;
+    --red-bg: #FAECE7;
+    --purple: #553C9A;
+    --purple-bg: #EEEDFE;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181A;
+      --surface: #232325;
+      --surface2: #2C2C2E;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #F2F2F0;
+      --text2: #A0A09C;
+      --text3: #5A5A58;
+      --accent-bg: #1A3050;
+      --green-bg: #0A2E20;
+      --amber-bg: #2E1F06;
+      --red-bg: #2E0F0F;
+      --purple-bg: #1E1540;
+    }
+  }
+  html, body { height: 100%; font-family: -apple-system, 'Sarabun', BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; }
+  body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+  /* Top bar */
+  .topbar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 14px 18px 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .topbar-title { font-size: 18px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .topbar-title svg { width: 22px; height: 22px; }
+  .badge { background: var(--accent-bg); color: var(--accent); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  /* Scroll area */
+  .scroll { flex: 1; overflow-y: auto; padding: 14px 14px 120px; }
+  /* Add form */
+  .form-card { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 14px; margin-bottom: 12px; }
+  .form-card input[type=text],
+  .form-card input[type=date],
+  .form-card input[type=time],
+  .form-card textarea {
+    width: 100%; font-size: 15px; font-family: inherit;
+    background: var(--surface2); color: var(--text);
+    border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 9px; outline: none;
+    -webkit-appearance: none;
+  }
+  .form-card input:focus, .form-card textarea:focus { border-color: var(--accent); }
+  .form-card textarea { resize: none; height: 60px; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row2 input { margin-bottom: 0; }
+  .label-sm { font-size: 12px; color: var(--text2); margin-bottom: 6px; margin-top: 4px; }
+  /* Tags */
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+  .tag { font-size: 13px; padding: 5px 13px; border-radius: 20px; border: 0.5px solid var(--border2); color: var(--text2); background: var(--surface2); cursor: pointer; user-select: none; transition: all 0.12s; }
+  .tag.sel-work { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+  .tag.sel-health { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .tag.sel-personal { background: var(--purple-bg); color: var(--purple); border-color: var(--purple); }
+  .tag.sel-errand { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  /* Priority */
+  .prio-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+  .prio-btn { font-size: 13px; padding: 7px 4px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text2); cursor: pointer; text-align: center; font-family: inherit; transition: all 0.12s; }
+  .prio-btn.sel-low { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .prio-btn.sel-mid { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  .prio-btn.sel-high { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+  /* Add button */
+  .btn-add {
+    width: 100%; padding: 12px; font-size: 15px; font-weight: 600; font-family: inherit;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: opacity 0.12s;
+  }
+  .btn-add:active { opacity: 0.8; }
+  /* Filter */
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .f-btn { font-size: 13px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text2); cursor: pointer; white-space: nowrap; font-family: inherit; transition: all 0.12s; }
+  .f-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  /* Item */
+  .item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 11px; transition: opacity 0.2s; }
+  .item.done { opacity: 0.45; }
+  .check-wrap { padding-top: 1px; flex-shrink: 0; }
+  .check { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border2); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; }
+  .check.checked { background: var(--green); border-color: var(--green); }
+  .check svg { display: none; }
+  .check.checked svg { display: block; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-title.done-text { text-decoration: line-through; color: var(--text3); }
+  .item-note { font-size: 13px; color: var(--text2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .meta-time { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 3px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .pill-work { background: var(--accent-bg); color: var(--accent); }
+  .pill-health { background: var(--green-bg); color: var(--green); }
+  .pill-personal { background: var(--purple-bg); color: var(--purple); }
+  .pill-errand { background: var(--amber-bg); color: var(--amber); }
+  .pill-none { background: var(--surface2); color: var(--text2); }
+  .prio-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+  .dot-low { background: var(--green); }
+  .dot-mid { background: var(--amber); }
+  .dot-high { background: var(--red); }
+  .btn-del { background: transparent; border: none; color: var(--text3); cursor: pointer; padding: 3px; flex-shrink: 0; margin-top: 1px; }
+  .btn-del:active { color: var(--red); }
+  /* Empty */
+  .empty { text-align: center; color: var(--text3); font-size: 14px; padding: 3rem 0; }
+  .empty svg { margin: 0 auto 10px; display: block; opacity: 0.4; }
+  /* Section heading */
+  .sec-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin: 6px 2px 6px; }
+  /* Error shake */
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .shake { animation: shake 0.25s ease; border-color: var(--red) !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    เตือนความจำ
+  </div>
+  <span class="badge" id="badge">0 รายการ</span>
+</div>
+
+<div class="scroll">
+  <!-- Add form -->
+  <div class="form-card">
+    <input type="text" id="inp-title" placeholder="สิ่งที่ต้องจำ เช่น ประชุมทีม..." maxlength="80" />
+    <textarea id="inp-note" placeholder="โน้ตเพิ่มเติม (ไม่บังคับ)"></textarea>
+    <div class="row2" style="margin-bottom:9px;">
+      <input type="date" id="inp-date" />
+      <input type="time" id="inp-time" />
+    </div>
+    <div class="label-sm">หมวดหมู่</div>
+    <div class="tag-row" id="tag-row">
+      <span class="tag" data-cat="work">💼 งาน</span>
+      <span class="tag" data-cat="health">🏃 สุขภาพ</span>
+      <span class="tag" data-cat="personal">🏠 ส่วนตัว</span>
+      <span class="tag" data-cat="errand">🛒 ธุระ</span>
+    </div>
+    <div class="label-sm">ความสำคัญ</div>
+    <div class="prio-row" id="prio-row">
+      <button class="prio-btn" data-prio="low">🟢 ปกติ</button>
+      <button class="prio-btn" data-prio="mid">🟡 ด่วน</button>
+      <button class="prio-btn" data-prio="high">🔴 เร่งด่วน</button>
+    </div>
+    <button class="btn-add" onclick="addReminder()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      เพิ่มรายการ
+    </button>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-row" id="filter-row">
+    <button class="f-btn active" data-f="all">ทั้งหมด</button>
+    <button class="f-btn" data-f="pending">รอดำเนินการ</button>
+    <button class="f-btn" data-f="done">เสร็จแล้ว</button>
+    <button class="f-btn" data-f="work">💼 งาน</button>
+    <button class="f-btn" data-f="health">🏃 สุขภาพ</button>
+    <button class="f-btn" data-f="personal">🏠 ส่วนตัว</button>
+    <button class="f-btn" data-f="errand">🛒 ธุระ</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+let reminders = [];
+try { reminders = JSON.parse(localStorage.getItem('rm_v2') || '[]'); } catch(e){}
+let selCat = null, selPrio = null, filterMode = 'all';
+
+function save() { try { localStorage.setItem('rm_v2', JSON.stringify(reminders)); } catch(e){} }
+
+// Tag select
+document.querySelectorAll('#tag-row .tag').forEach(t => {
+  t.onclick = () => {
+    if (selCat === t.dataset.cat) {
+      selCat = null;
+      document.querySelectorAll('#tag-row .tag').forEach(x => x.className = 'tag');
+    } else {
+      selCat = t.dataset.cat;
+      document.querySelectorAll('#tag-row .tag').forEach(x => x.className = 'tag');
+      t.className = 'tag sel-' + selCat;
+    }
+  };
+});
+
+// Prio select
+document.querySelectorAll('#prio-row .prio-btn').forEach(b => {
+  b.onclick = () => {
+    if (selPrio === b.dataset.prio) {
+      selPrio = null;
+      document.querySelectorAll('#prio-row .prio-btn').forEach(x => x.className = 'prio-btn');
+    } else {
+      selPrio = b.dataset.prio;
+      document.querySelectorAll('#prio-row .prio-btn').forEach(x => x.className = 'prio-btn');
+      b.className = 'prio-btn sel-' + selPrio;
+    }
+  };
+});
+
+// Filter
+document.querySelectorAll('.f-btn').forEach(b => {
+  b.onclick = () => {
+    filterMode = b.dataset.f;
+    document.querySelectorAll('.f-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    render();
+  };
+});
+
+function addReminder() {
+  const inp = document.getElementById('inp-title');
+  const title = inp.value.trim();
+  if (!title) { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400); inp.focus(); return; }
+  reminders.unshift({
+    id: Date.now(),
+    title,
+    note: document.getElementById('inp-note').value.trim(),
+    date: document.getElementById('inp-date').value,
+    time: document.getElementById('inp-time').value,
+    cat: selCat, prio: selPrio || 'low', done: false
+  });
+  save();
+  inp.value = '';
+  document.getElementById('inp-note').value = '';
+  document.getElementById('inp-date').value = '';
+  document.getElementById('inp-time').value = '';
+  document.querySelectorAll('#tag-row .tag').forEach(x => x.className = 'tag');
+  document.querySelectorAll('#prio-row .prio-btn').forEach(x => x.className = 'prio-btn');
+  selCat = null; selPrio = null;
+  render();
+  inp.focus();
+}
+
+document.getElementById('inp-title').addEventListener('keydown', e => { if (e.key === 'Enter') addReminder(); });
+
+function toggleDone(id) {
+  const r = reminders.find(x => x.id === id);
+  if (r) { r.done = !r.done; save(); render(); }
+}
+
+function deleteItem(id) {
+  if (!confirm('ลบรายการนี้?')) return;
+  reminders = reminders.filter(x => x.id !== id);
+  save(); render();
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function formatDate(d, t) {
+  let parts = [];
+  if (d) { const [y,m,day] = d.split('-'); parts.push(parseInt(day)+'/'+parseInt(m)+'/'+y); }
+  if (t) parts.push(t);
+  return parts.join(' ');
+}
+
+const catLabel = { work:'งาน', health:'สุขภาพ', personal:'ส่วนตัว', errand:'ธุระ' };
+const prioLabel = { low:'ปกติ', mid:'ด่วน', high:'เร่งด่วน' };
+const catMap = { work:'work', health:'health', personal:'personal', errand:'errand' };
+
+function render() {
+  let list = [...reminders];
+  if (filterMode === 'pending') list = list.filter(r => !r.done);
+  else if (filterMode === 'done') list = list.filter(r => r.done);
+  else if (['work','health','personal','errand'].includes(filterMode)) list = list.filter(r => r.cat === filterMode);
+
+  list.sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const po = {high:0,mid:1,low:2};
+    return (po[a.prio]||2)-(po[b.prio]||2);
+  });
+
+  const pending = reminders.filter(r => !r.done).length;
+  document.getElementById('badge').textContent = pending + ' รายการ';
+
+  const el = document.getElementById('list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>ยังไม่มีรายการ</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(r => `
+    <div class="item${r.done?' done':''}" id="item-${r.id}">
+      <div class="check-wrap">
+        <div class="check${r.done?' checked':''}" onclick="toggleDone(${r.id})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+      <div class="item-body">
+        <div class="item-title${r.done?' done-text':''}">${esc(r.title)}</div>
+        ${r.note ? `<div class="item-note">${esc(r.note)}</div>` : ''}
+        <div class="item-meta">
+          ${formatDate(r.date,r.time) ? `<span class="meta-time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${formatDate(r.date,r.time)}</span>` : ''}
+          <span class="pill pill-${r.cat||'none'}">${r.cat ? catLabel[r.cat] : 'ทั่วไป'}</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span class="prio-dot dot-${r.prio||'low'}"></span><span style="font-size:11px;color:var(--text2)">${prioLabel[r.prio]||'ปกติ'}</span></span>
+        </div>
+      </div>
+      <button class="btn-del" onclick="deleteItem(${r.id})">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
